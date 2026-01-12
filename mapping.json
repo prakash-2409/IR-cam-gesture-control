@@ -1,0 +1,27 @@
+{
+  "pinch_active": {
+    "action": "hotkey",
+    "keys": ["ctrl", "+"],
+    "description": "Zoom In / Magnify"
+  },
+  "swipe_left": {
+    "action": "press",
+    "keys": ["left"],
+    "description": "Previous Slide / Page Left"
+  },
+  "swipe_right": {
+    "action": "press",
+    "keys": ["right"],
+    "description": "Next Slide / Page Right"
+  },
+  "wave_detected": {
+    "action": "press",
+    "keys": ["f10"],
+    "description": "Answer Call / Custom Action"
+  },
+  "hand_closed": {
+    "action": "none",
+    "keys": [],
+    "description": "Failsafe - Stop All Actions"
+  }
+}

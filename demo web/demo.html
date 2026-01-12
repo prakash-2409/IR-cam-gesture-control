@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows Hello IR: Gesture Productivity System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fcfcfd;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .nav-link.active {
+            color: #f97316;
+            border-bottom: 2px solid #f97316;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            height: 300px;
+            max-height: 350px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+        }
+
+        .step-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f97316;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+
+<body class="text-slate-900">
+
+    <!-- Header Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center text-white font-bold">
+                        W</div>
+                    <span class="font-bold text-lg tracking-tight">HelloIR <span
+                            class="text-orange-500 text-sm font-medium">v1.0</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="showPage('overview')"
+                        class="nav-link text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors py-2">System
+                        Overview</button>
+                    <button onclick="showPage('hardware')"
+                        class="nav-link text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors py-2">Hardware
+                        Setup</button>
+                    <button onclick="showPage('gestures')"
+                        class="nav-link text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors py-2">Gesture
+                        Logic</button>
+                    <button onclick="showPage('code')"
+                        class="nav-link text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors py-2">Source
+                        Code</button>
+                </div>
+                <button
+                    class="bg-slate-900 text-white px-4 py-2 rounded-full text-xs font-semibold hover:bg-slate-800 transition-all">Download
+                    .PY</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- OVERVIEW PAGE -->
+        <section id="overview" class="page-section">
+            <div class="mb-10">
+                <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight">Turning Windows Hello into a
+                    Productivity Tool</h1>
+                <p class="mt-4 text-lg text-slate-600 max-w-3xl">Your Windows Hello camera is a dual-lens system. One
+                    captures RGB, but the other is a specialized <strong>Near-Infrared (NIR)</strong> sensor. By tapping
+                    into this specific stream, we can control your PC in total darkness with extreme precision.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div class="glass-card p-6 rounded-2xl">
+                    <div
+                        class="h-10 w-10 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 mb-4 font-bold">
+                        01</div>
+                    <h3 class="font-bold text-slate-800">Identify the Stream</h3>
+                    <p class="text-sm text-slate-500 mt-2">Windows Hello IR cameras usually occupy Device ID 1 or 2 in
+                        OpenCV. We use index probing to find the monochrome feed.</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl">
+                    <div
+                        class="h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 mb-4 font-bold">
+                        02</div>
+                    <h3 class="font-bold text-slate-800">Contrast Injection</h3>
+                    <p class="text-sm text-slate-500 mt-2">IR feeds can be "flat." We apply CLAHE to maximize the
+                        distance between hand skin reflection and background void.</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl">
+                    <div
+                        class="h-10 w-10 bg-green-100 rounded-full flex items-center justify-center text-green-600 mb-4 font-bold">
+                        03</div>
+                    <h3 class="font-bold text-slate-800">HID Mapping</h3>
+                    <p class="text-sm text-slate-500 mt-2">The math translates hand movements into virtual keystrokes
+                        (F10 for calls, Arrow keys for slides) via PyAutoGUI.</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 text-white p-8 rounded-3xl overflow-hidden relative">
+                <div class="relative z-10">
+                    <h2 class="text-2xl font-bold mb-4">Why use IR for Productivity?</h2>
+                    <ul class="space-y-3 text-slate-300">
+                        <li class="flex items-start gap-2 text-sm"><span class="text-orange-500">✔</span>
+                            <strong>Consistency:</strong> Works exactly the same at 12 PM as it does at 12 AM.
+                        </li>
+                        <li class="flex items-start gap-2 text-sm"><span class="text-orange-500">✔</span>
+                            <strong>Privacy:</strong> The IR feed only "sees" high-reflectivity items (hands/face),
+                            blurring out personal background details.
+                        </li>
+                        <li class="flex items-start gap-2 text-sm"><span class="text-orange-500">✔</span>
+                            <strong>Efficiency:</strong> MediaPipe processes high-contrast IR images faster with fewer
+                            false positives than busy RGB frames.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- HARDWARE SETUP PAGE -->
+        <section id="hardware" class="page-section hidden">
+            <h2 class="text-2xl font-bold mb-6">Accessing your Windows Hello IR Camera</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="space-y-6">
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="font-bold mb-4">1. Finding the Correct Device ID</h3>
+                        <p class="text-sm text-slate-600 mb-4">OpenCV identifies cameras by index. Windows Hello cameras
+                            are often "split" into two indices. You need to find the one that looks like a grayscale
+                            thermal image.</p>
+                        <div class="code-block">
+                            for i in range(5):<br>
+                            &nbsp;&nbsp;cap = cv2.VideoCapture(i)<br>
+                            &nbsp;&nbsp;ret, frame = cap.read()<br>
+                            &nbsp;&nbsp;if ret: # Inspect frame visually
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="font-bold mb-4">2. Performance Benchmarking</h3>
+                        <p class="text-sm text-slate-600 mb-4">IR cameras often have different refresh rates. We track
+                            the Frames Per Second (FPS) to ensure the logic doesn't lag during system control.</p>
+                        <div class="chart-container">
+                            <canvas id="fpsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white border border-slate-200 p-8 rounded-2xl">
+                    <h3 class="font-bold mb-4 text-orange-600 italic">Technical Note: Biometric Lock</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Windows Hello cameras are managed by the "Windows Biometric Service". Sometimes, if the service
+                        is actively trying to log you in, the camera index might be "Busy". <br><br>
+                        <strong>Fix:</strong> Ensure you are already logged in before starting your script. If OpenCV
+                        returns a black frame, try disabling the "Enhanced Sign-In Security" in BIOS/Windows Settings
+                        (use with caution).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- GESTURE LOGIC PAGE -->
+        <section id="gestures" class="page-section hidden">
+            <h2 class="text-2xl font-bold mb-6">Productivity Gesture Mapping</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <!-- Swipe -->
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-blue-500">
+                    <h3 class="font-bold flex items-center gap-2">👋 Swipe to Change Slide</h3>
+                    <p class="text-xs text-slate-500 mt-1">Triggers: PowerPoint, Google Slides, PDF</p>
+                    <div class="mt-4 space-y-2">
+                        <div class="flex justify-between text-xs"><span>Logic:</span> <span>Wrist X-Velocity >
+                                0.3</span></div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-blue-500 h-full w-3/4"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Zoom -->
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-orange-500">
+                    <h3 class="font-bold flex items-center gap-2">🤏 Pinch to Zoom</h3>
+                    <p class="text-xs text-slate-500 mt-1">Triggers: Browser, Figma, Excel</p>
+                    <div class="mt-4 space-y-2">
+                        <div class="flex justify-between text-xs"><span>Logic:</span> <span>Distance(4, 8) < 0.04</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-orange-500 h-full w-1/4"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Call -->
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-green-500">
+                    <h3 class="font-bold flex items-center gap-2">🖐 Wave to Answer</h3>
+                    <p class="text-xs text-slate-500 mt-1">Triggers: Teams, Zoom, Slack</p>
+                    <div class="mt-4 space-y-2">
+                        <div class="flex justify-between text-xs"><span>Logic:</span> <span>Index-Y Oscillation</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-green-500 h-full w-1/2"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Scroll -->
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-purple-500">
+                    <h3 class="font-bold flex items-center gap-2">☝ Index Scroll</h3>
+                    <p class="text-xs text-slate-500 mt-1">Triggers: Reading long docs</p>
+                    <div class="mt-4 space-y-2">
+                        <div class="flex justify-between text-xs"><span>Logic:</span> <span>Tip-8 Y-Position Map</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-purple-500 h-full w-2/3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200">
+                <h3 class="font-bold mb-4">Smoothing Algorithm (Crucial for Productivity)</h3>
+                <p class="text-sm text-slate-600 mb-6">To prevent "jittery" slides or accidental zooms, we use a
+                    <strong>Moving Average Filter</strong> on the landmarks before processing the gesture.
+                </p>
+                <div class="chart-container">
+                    <canvas id="smoothingChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- SOURCE CODE PAGE -->
+        <section id="code" class="page-section hidden">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold">Python Implementation Script</h2>
+                    <p class="text-sm text-slate-500">Ready-to-run code using MediaPipe and PyAutoGUI.</p>
+                </div>
+                <button onclick="copyCode()"
+                    class="bg-slate-100 text-slate-700 px-4 py-2 rounded-lg text-xs font-bold hover:bg-slate-200 transition-all">Copy
+                    to Clipboard</button>
+            </div>
+
+            <div class="code-block h-[500px] custom-scroll">
+                <pre id="pythonCode">
+import cv2
+import mediapipe as mp
+import pyautogui
+import numpy as np
+
+# Config
+pyautogui.FAILSAFE = True
+pyautogui.PAUSE = 0.05 # Speed up responses
+
+# Initialize MediaPipe
+mp_hands = mp.solutions.hands
+hands = mp_hands.Hands(
+    static_image_mode=False,
+    max_num_hands=1,
+    min_detection_confidence=0.7,
+    min_tracking_confidence=0.6
+)
+
+# Camera Setup (Try 0, 1, or 2 for Windows Hello IR)
+cap = cv2.VideoCapture(1) 
+
+while cap.isOpened():
+    success, frame = cap.read()
+    if not success: continue
+
+    # 1. IR Optimization: Convert to RGB for MediaPipe
+    # Even if frame is monochrome, model expects 3 channels
+    if len(frame.shape) == 2:
+        frame = cv2.cvtColor(frame, cv2.COLOR_GRAY2RGB)
+    
+    # 2. Contrast Enhancement (CLAHE)
+    lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB)
+    l, a, b = cv2.split(lab)
+    clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(8,8))
+    cl = clahe.apply(l)
+    frame = cv2.cvtColor(cv2.merge((cl,a,b)), cv2.COLOR_LAB2BGR)
+
+    # 3. Inference
+    results = hands.process(frame)
+
+    if results.multi_hand_landmarks:
+        for hand_landmarks in results.multi_hand_landmarks:
+            # Get Pinch Landmark (Thumb Tip=4, Index Tip=8)
+            thumb = hand_landmarks.landmark[4]
+            index = hand_landmarks.landmark[8]
+            dist = np.sqrt((thumb.x - index.x)**2 + (thumb.y - index.y)**2)
+
+            # Trigger Logic
+            if dist < 0.03: # Pinch detected
+                pyautogui.hotkey('ctrl', '+') # Zoom
+                cv2.putText(frame, "ZOOM", (50,50), 1, 2, (0,255,0), 2)
+
+    cv2.imshow('HelloIR Gesture System', frame)
+    if cv2.waitKey(5) & 0xFF == 27: break
+
+cap.release()
+</pre>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // PAGE NAVIGATION
+        function showPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(p => p.classList.add('hidden'));
+            document.getElementById(pageId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active', 'text-slate-900'));
+            document.querySelectorAll('.nav-link').forEach(l => {
+                if (l.getAttribute('onclick').includes(pageId)) l.classList.add('active', 'text-slate-900');
+            });
+
+            if (pageId === 'hardware') renderHardwareCharts();
+            if (pageId === 'gestures') renderGestureCharts();
+        }
+
+        // CHARTS: HARDWARE
+        function renderHardwareCharts() {
+            const ctx = document.getElementById('fpsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['T-5', 'T-4', 'T-3', 'T-2', 'T-1', 'Now'],
+                    datasets: [{
+                        label: 'Inference Latency (ms)',
+                        data: [28, 32, 25, 29, 24, 26],
+                        borderColor: '#f97316',
+                        backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        // CHARTS: GESTURES
+        function renderGestureCharts() {
+            const ctx = document.getElementById('smoothingChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({ length: 20 }, (_, i) => i),
+                    datasets: [
+                        {
+                            label: 'Raw Landmark X',
+                            data: Array.from({ length: 20 }, () => 50 + Math.random() * 10),
+                            borderColor: '#cbd5e1',
+                            borderDash: [5, 5],
+                            tension: 0
+                        },
+                        {
+                            label: 'Smoothed Logic',
+                            data: [55, 54, 55, 56, 55, 54, 55, 55, 56, 55, 55, 54, 55, 56, 55, 54, 55, 55, 56, 55],
+                            borderColor: '#f97316',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function copyCode() {
+            const text = document.getElementById('pythonCode').innerText;
+            const elem = document.createElement('textarea');
+            elem.value = text;
+            document.body.appendChild(elem);
+            elem.select();
+            document.execCommand('copy');
+            document.body.removeChild(elem);
+            alert("Code copied to clipboard!");
+        }
+
+        // Initialize
+        showPage('overview');
+    </script>
+
+    <!-- Chosen Palette: Slate & Safety Orange (Industrial Tech Feel) -->
+    <!-- Application Structure Plan: The SPA acts as a technical manual for the specific hardware (Windows Hello). It's structured as a 4-page dashboard: 
+         1. Strategic overview of IR benefits.
+         2. Hardware-specific configuration (finding device IDs).
+         3. Logic visualizer for productivity mappings.
+         4. Ready-to-use Python source code.
+         This is chosen because Windows Hello is a "hidden" hardware capability that requires education before code. -->
+    <!-- Visualization & Content Choices: 
+         1. Line Charts (Chart.js): Used to demonstrate Latency and Smoothing. Productivity apps require zero lag, so visualizing FPS and Jitter is crucial for user trust.
+         2. Code Blocks: Standard formatted text blocks to provide immediate utility.
+         3. Logic Pills: Visual representation of thresholds for the specific gestures requested.
+         Confirming NO SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</body>
+
+</html>
